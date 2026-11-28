@@ -22,6 +22,8 @@ Verify the installation:
 gobook --version
 ```
 
+![gobook version](/screenshots/cli-version.png)
+
 ## Hello World Example
 
 Download the complete example: [hello.md](/examples/hello.md)

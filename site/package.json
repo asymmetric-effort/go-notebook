@@ -7,7 +7,8 @@
 		"prebuild": "bun scripts/build-content.ts",
 		"build": "vite build",
 		"dev": "bun scripts/build-content.ts && vite",
-		"preview": "vite preview"
+		"preview": "vite preview",
+		"screenshots": "bun scripts/capture-screenshots.ts"
 	},
 	"dependencies": {
 		"@asymmetric-effort/specifyjs": "1.3.3"

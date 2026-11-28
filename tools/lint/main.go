@@ -208,7 +208,7 @@ func findFilesByExt(root string, primary string, extra []string) []string {
 			return nil
 		}
 		base := filepath.Base(path)
-		if info.IsDir() && (base == "node_modules" || base == ".git" || base == "vendor" || base == "target" || base == "testdata") {
+		if info.IsDir() && (base == "node_modules" || base == ".git" || base == ".claude" || base == "vendor" || base == "target" || base == "testdata") {
 			return filepath.SkipDir
 		}
 		if info.IsDir() {

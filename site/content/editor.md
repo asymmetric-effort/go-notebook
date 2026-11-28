@@ -1,5 +1,9 @@
 # Browser Editor
 
+![Editor in light mode](/screenshots/editor-light.png)
+
+![Editor in dark mode](/screenshots/editor-dark.png)
+
 go-notebook includes a browser-based notebook editor powered by `gobook serve`.
 The editor provides a rich editing experience with Go language intelligence.
 
