@@ -624,3 +624,134 @@ button:hover {
 .status.error {
   color: var(--danger);
 }
+
+/* Header actions row */
+.editor-header-actions {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Documentation pane */
+.docs-pane {
+  width: 350px;
+  min-width: 300px;
+  border-left: 1px solid var(--border);
+  background: var(--bg-secondary);
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+.docs-pane-hidden {
+  display: none;
+}
+
+.docs-pane-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.docs-pane-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.docs-pane-close {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.docs-pane-close:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.docs-tree-section {
+  margin-bottom: 0.5rem;
+}
+
+.docs-tree-header {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-primary);
+  padding: 6px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.docs-tree-header:hover {
+  background: var(--bg-tertiary);
+}
+
+.docs-tree-item {
+  padding: 4px 8px 4px 24px;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.docs-tree-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.docs-tree-item.active {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.docs-content {
+  padding: 12px 16px;
+  font-size: 13px;
+  line-height: 1.6;
+  border-left: 2px solid var(--accent);
+  margin: 4px 0 8px 24px;
+}
+
+.docs-content h1,
+.docs-content h2,
+.docs-content h3 {
+  font-size: 14px;
+  color: var(--accent);
+  margin: 8px 0 4px;
+}
+
+.docs-content code {
+  background: var(--bg-tertiary);
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+
+.docs-content pre {
+  background: var(--code-bg, #1e293b);
+  color: var(--code-text, #e2e8f0);
+  padding: 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.docs-content pre code {
+  background: none;
+}
+
+@media (max-width: 768px) {
+  .docs-pane {
+    display: none;
+  }
+}

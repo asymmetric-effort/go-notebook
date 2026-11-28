@@ -2,7 +2,7 @@
 
 import { createElement } from '@asymmetric-effort/specifyjs';
 import { render } from '@asymmetric-effort/specifyjs/dom';
-import { App } from './App.js';
+import { App, setAppRerender } from './App.js';
 import { setRerenderFn } from './state.js';
 
 function mount(): void {
@@ -19,5 +19,6 @@ function mount(): void {
 
 // Register the re-render function so view changes trigger a full re-render.
 setRerenderFn(mount);
+setAppRerender(mount);
 
 mount();

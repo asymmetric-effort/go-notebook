@@ -18,3 +18,16 @@ export function setActiveView(view: ViewName): void {
 export function setRerenderFn(fn: () => void): void {
   rerenderFn = fn;
 }
+
+/** Docs pane visibility state, persisted in localStorage. */
+let docsPaneVisible: boolean = localStorage.getItem('editor-docs-pane') !== 'hidden';
+
+export function isDocsPaneVisible(): boolean {
+  return docsPaneVisible;
+}
+
+export function toggleDocsPane(): void {
+  docsPaneVisible = !docsPaneVisible;
+  localStorage.setItem('editor-docs-pane', docsPaneVisible ? 'visible' : 'hidden');
+  if (rerenderFn) rerenderFn();
+}
