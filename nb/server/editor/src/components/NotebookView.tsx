@@ -123,9 +123,9 @@ function InsertToolbar(props: { afterLine: number }): ReturnType<typeof createEl
   return createElement(
     'div',
     { className: 'insert-toolbar' },
-    createElement('button', { onClick: () => handleInsertBlock('prose', props.afterLine) }, '+ Prose'),
-    createElement('button', { onClick: () => handleInsertBlock('cell', props.afterLine) }, '+ Cell'),
-    createElement('button', { onClick: () => handleInsertBlock('defs', props.afterLine) }, '+ Defs'),
+    createElement('button', { onClick: () => handleInsertBlock('prose', props.afterLine) }, '+ Markdown'),
+    createElement('button', { onClick: () => handleInsertBlock('cell', props.afterLine) }, '+ Golang'),
+    createElement('button', { onClick: () => handleInsertBlock('defs', props.afterLine) }, '+ Definition'),
   );
 }
 
