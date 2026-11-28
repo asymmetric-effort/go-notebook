@@ -4,6 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
+		"prebuild": "bun scripts/build-docs.ts",
 		"build": "vite build",
 		"dev": "vite"
 	},

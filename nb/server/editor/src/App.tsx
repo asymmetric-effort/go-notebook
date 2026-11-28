@@ -6,7 +6,14 @@ import { Sidebar } from './components/Sidebar.js';
 import { NotebookView } from './components/NotebookView.js';
 import { SecretsView } from './components/SecretsView.js';
 import { DiagnosticsView } from './components/DiagnosticsView.js';
-import { getActiveView } from './state.js';
+import { DocsPane } from './components/DocsPane.js';
+import { getActiveView, isDocsPaneVisible, toggleDocsPane } from './state.js';
+
+let appRerender: (() => void) | null = null;
+
+export function setAppRerender(fn: () => void): void {
+  appRerender = fn;
+}
 
 function ActiveSection(): ReturnType<typeof createElement> {
   switch (getActiveView()) {
@@ -20,6 +27,8 @@ function ActiveSection(): ReturnType<typeof createElement> {
 }
 
 export function App(): ReturnType<typeof createElement> {
+  const rerender = () => { if (appRerender) appRerender(); };
+
   return createElement(
     'div',
     { className: 'editor-layout' },
@@ -30,5 +39,10 @@ export function App(): ReturnType<typeof createElement> {
       createElement(Header, null),
       createElement(ActiveSection, null),
     ),
+    createElement(DocsPane, {
+      visible: isDocsPaneVisible(),
+      onClose: () => { toggleDocsPane(); },
+      rerender,
+    }),
   );
 }

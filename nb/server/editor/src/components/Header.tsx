@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Asymmetric Effort, LLC. MIT License.
 
 import { createElement } from '@asymmetric-effort/specifyjs';
+import { toggleDocsPane } from '../state.js';
 
 /** Cached version string, populated on first mount. */
 let cachedVersion = '';
@@ -63,14 +64,27 @@ export function Header(): ReturnType<typeof createElement> {
       ),
     ),
     createElement(
-      'button',
-      {
-        id: 'theme-toggle-header',
-        className: 'theme-toggle',
-        'aria-label': 'Toggle dark mode',
-        onClick: toggleDarkMode,
-      },
-      isDark ? '\u2600' : '\u263E',
+      'div',
+      { className: 'editor-header-actions' },
+      createElement(
+        'button',
+        {
+          className: 'theme-toggle',
+          'aria-label': 'Toggle documentation',
+          onClick: toggleDocsPane,
+        },
+        '\uD83D\uDCD6',
+      ),
+      createElement(
+        'button',
+        {
+          id: 'theme-toggle-header',
+          className: 'theme-toggle',
+          'aria-label': 'Toggle dark mode',
+          onClick: toggleDarkMode,
+        },
+        isDark ? '\u2600' : '\u263E',
+      ),
     ),
   );
 }
