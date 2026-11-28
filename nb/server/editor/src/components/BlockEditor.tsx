@@ -394,9 +394,9 @@ function blockClass(kind: string): string {
 
 function blockTitle(block: BlockInfo): string {
   switch (block.kind) {
-    case 'cell': return `Cell: ${block.name || '(unnamed)'}`;
-    case 'prose': return 'Prose';
-    case 'defs': return 'Defs';
+    case 'cell': return `Golang: ${block.name || '(unnamed)'}`;
+    case 'prose': return 'Markdown';
+    case 'defs': return 'Definition';
     case 'output': return 'Output';
     default: return block.kind;
   }
