@@ -97,12 +97,50 @@ ctx.Chart(chart.Scatter{
 fmt.Println("Scatter plot rendered.")
 ```
 
+## Growth Trend (Area)
+
+```go:notebook name=area_chart
+months := []float64{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
+
+ctx.Chart(chart.Area{
+	Title:  "User Growth (2026)",
+	XLabel: "Month",
+	YLabel: "Users (K)",
+	X:      months,
+	Series: []chart.Series{
+		{Name: "Free Tier", Values: []float64{10, 15, 22, 30, 38, 45, 55, 62, 70, 80, 92, 105}},
+		{Name: "Paid", Values: []float64{2, 3, 5, 8, 12, 16, 20, 25, 30, 36, 42, 50}},
+	},
+	Stacked: true,
+})
+fmt.Println("Area chart rendered.")
+```
+
+## Skill Correlation (Heatmap)
+
+```go:notebook name=heatmap
+ctx.Chart(chart.Heatmap{
+	Title:     "Team Skill Matrix",
+	RowLabels: []string{"Alice", "Bob", "Carol", "Dave"},
+	ColLabels: []string{"Go", "Python", "JS", "SQL", "DevOps"},
+	Values: [][]float64{
+		{9, 5, 7, 6, 8},
+		{7, 9, 4, 8, 5},
+		{5, 6, 9, 4, 7},
+		{8, 4, 6, 9, 6},
+	},
+})
+fmt.Println("Heatmap rendered.")
+```
+
 ## Summary
 
-This notebook demonstrated five chart types:
+This notebook demonstrated all seven chart types:
 
 - **Line chart**: time series with multiple data series
 - **Bar chart**: categorical comparison across groups
 - **Pie chart**: proportional composition
 - **Histogram**: frequency distribution
 - **Scatter plot**: correlation between two variables
+- **Area chart**: stacked area for cumulative trends
+- **Heatmap**: 2D grid for correlation or skill matrices
