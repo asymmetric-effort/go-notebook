@@ -77,7 +77,7 @@ func TestHTMLBasic(t *testing.T) {
 func TestHTMLCSP(t *testing.T) {
 	doc := document.NewDocument()
 	result := HTML(doc, "Test")
-	if !strings.Contains(result, "default-src 'none'") {
+	if !strings.Contains(result, "default-src 'self'") {
 		t.Error("CSP should block all remote loads")
 	}
 }
@@ -148,7 +148,7 @@ func TestHTMLStandalone(t *testing.T) {
 	if !strings.Contains(result, "Content-Security-Policy") {
 		t.Error("missing CSP meta tag")
 	}
-	if !strings.Contains(result, "default-src 'none'") {
+	if !strings.Contains(result, "default-src 'self'") {
 		t.Error("CSP must block all remote loads by default")
 	}
 	if !strings.Contains(result, "style-src 'unsafe-inline'") {

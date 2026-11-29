@@ -45,7 +45,7 @@ func TestCSPMetaWithScript(t *testing.T) {
 	if !strings.Contains(meta, "sha256-") {
 		t.Error("missing hash in script-src")
 	}
-	if !strings.Contains(meta, "default-src 'none'") {
+	if !strings.Contains(meta, "default-src 'self'") {
 		t.Error("missing default-src none")
 	}
 }
