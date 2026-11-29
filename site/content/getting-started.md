@@ -22,7 +22,6 @@ Verify the installation:
 gobook --version
 ```
 
-![gobook version](/screenshots/cli-version.png)
 
 ## Hello World Example
 

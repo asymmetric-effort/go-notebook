@@ -1,6 +1,5 @@
 # CLI Reference
 
-![CLI help](/screenshots/cli-help.png)
 
 The `gobook` command-line tool provides all operations for working with
 go-notebooks.
