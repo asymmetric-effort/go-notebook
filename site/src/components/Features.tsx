@@ -13,7 +13,7 @@ function FeatureCard(
     {
       style: {
         flex: '1',
-        minWidth: '250px',
+        minWidth: '0',
         padding: '16px 20px',
         backgroundColor: 'var(--bg-secondary)',
         borderRadius: '6px',
@@ -129,7 +129,7 @@ export function Features(): ReturnType<typeof createElement> {
       {
         style: {
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))',
           gap: '16px',
           maxWidth: '900px',
           margin: '0 auto',

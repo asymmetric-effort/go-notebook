@@ -54,5 +54,9 @@ export function Footer(): ReturnType<typeof createElement> {
     borderTop: '1px solid var(--border)',
     fontSize: '13px',
     padding: '1rem 20px',
+    flexWrap: 'wrap',
+    gap: '0.5rem',
+    textAlign: 'center',
+    justifyContent: 'center',
   });
 }

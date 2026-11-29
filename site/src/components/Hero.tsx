@@ -6,7 +6,7 @@ export function Hero(): ReturnType<typeof createElement> {
     {
       style: {
         textAlign: 'center',
-        padding: '4rem 20px 3rem',
+        padding: 'clamp(2rem, 5vw, 4rem) 20px clamp(1.5rem, 4vw, 3rem)',
         backgroundColor: 'var(--bg-primary)',
         color: 'var(--text-secondary)',
       },
@@ -22,7 +22,7 @@ export function Hero(): ReturnType<typeof createElement> {
       'h1',
       {
         style: {
-          fontSize: '2rem',
+          fontSize: 'clamp(1.4rem, 4vw, 2rem)',
           fontWeight: 'bold',
           marginBottom: '0.5rem',
           color: 'var(--text-primary)',
@@ -35,9 +35,10 @@ export function Hero(): ReturnType<typeof createElement> {
       'p',
       {
         style: {
-          fontSize: '1.1rem',
+          fontSize: 'clamp(0.95rem, 2.5vw, 1.1rem)',
           maxWidth: '640px',
           margin: '0 auto 2rem',
+          padding: '0 8px',
           lineHeight: '1.6',
           color: 'var(--text-muted)',
         },
@@ -100,9 +101,14 @@ export function Hero(): ReturnType<typeof createElement> {
           backgroundColor: 'var(--code-bg)',
           borderRadius: '6px',
           fontFamily: 'monospace',
-          fontSize: '13px',
+          fontSize: 'clamp(11px, 2.5vw, 13px)',
           lineHeight: '1.5',
           color: 'var(--code-text)',
+          maxWidth: '100%',
+          overflowX: 'auto',
+          boxSizing: 'border-box',
+          whiteSpace: 'pre-wrap',
+          wordBreak: 'break-all',
         },
       },
       'go install github.com/asymmetric-effort/go-notebook/cmd/gobook@latest',

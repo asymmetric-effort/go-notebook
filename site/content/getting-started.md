@@ -22,7 +22,6 @@ Verify the installation:
 gobook --version
 ```
 
-
 ## Hello World Example
 
 Download the complete example: [hello.md](/examples/hello.md)
