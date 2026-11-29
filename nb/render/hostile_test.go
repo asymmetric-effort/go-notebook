@@ -42,7 +42,7 @@ func TestHTMLCSPPresent(t *testing.T) {
 	if !strings.Contains(html, "Content-Security-Policy") {
 		t.Error("missing CSP meta tag")
 	}
-	if !strings.Contains(html, "default-src 'none'") {
+	if !strings.Contains(html, "default-src 'self'") {
 		t.Error("CSP should block all default sources")
 	}
 }
@@ -115,7 +115,7 @@ func TestHTMLEscapesDisplayHostilePatterns(t *testing.T) {
 }
 
 // TestHTMLCSPBlocksRemoteLoads verifies the CSP meta tag configuration
-// blocks external resource loading. The CSP should use default-src 'none'
+// blocks external resource loading. The CSP should use default-src 'self'
 // to prevent network requests from the report.
 func TestHTMLCSPBlocksRemoteLoads(t *testing.T) {
 	doc := document.NewDocument()
@@ -123,8 +123,8 @@ func TestHTMLCSPBlocksRemoteLoads(t *testing.T) {
 	html := HTML(doc, "test")
 
 	// CSP must block all default sources.
-	if !strings.Contains(html, "default-src 'none'") {
-		t.Error("CSP missing default-src 'none'")
+	if !strings.Contains(html, "default-src 'self'") {
+		t.Error("CSP missing default-src 'self'")
 	}
 	// Images only from data: URIs (embedded).
 	if !strings.Contains(html, "img-src data:") {

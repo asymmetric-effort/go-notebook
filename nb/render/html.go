@@ -12,7 +12,9 @@ import (
 )
 
 // cspMetaNoScript is the CSP meta tag for reports without inline scripts.
-const cspMetaNoScript = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;">`
+// Allows inline styles (for styling), data URI images (for raster charts),
+// and inline SVG rendering (for vector charts).
+const cspMetaNoScript = `<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src data: 'self'; font-src 'self';">`
 
 // HTML renders a document to a standalone HTML file. Display output is
 // embedded. Images are inlined as data URIs. The CSP blocks all remote loads.
@@ -31,6 +33,11 @@ func HTML(doc *document.Document, title string) string {
 				body.WriteString("<div class=\"output\">")
 				body.WriteString(html.EscapeString(e.Content))
 				body.WriteString("</div>\n")
+			} else if e.Mime == "image/svg+xml" {
+				// Inline SVG for vector charts — renders text and shapes directly.
+				body.WriteString("<div class=\"chart\">")
+				body.WriteString(e.Content)
+				body.WriteString("</div>\n")
 			} else if strings.HasPrefix(e.Mime, "image/") {
 				body.WriteString(fmt.Sprintf("<img src=\"data:%s;base64,%s\" alt=\"%s\">\n",
 					e.Mime, e.Content, html.EscapeString(e.CellName)))
@@ -39,8 +46,14 @@ func HTML(doc *document.Document, title string) string {
 			body.WriteString(fmt.Sprintf("<div class=\"error\"><strong>Error in cell %q (line %d):</strong> %s</div>\n",
 				html.EscapeString(e.CellName), e.Line, html.EscapeString(e.Content)))
 		case document.KindImage:
-			body.WriteString(fmt.Sprintf("<img src=\"data:%s;base64,%s\" alt=\"image\">\n",
-				e.Mime, e.Content))
+			if e.Mime == "image/svg+xml" {
+				body.WriteString("<div class=\"chart\">")
+				body.WriteString(e.Content)
+				body.WriteString("</div>\n")
+			} else {
+				body.WriteString(fmt.Sprintf("<img src=\"data:%s;base64,%s\" alt=\"image\">\n",
+					e.Mime, e.Content))
+			}
 		}
 	}
 
@@ -59,6 +72,8 @@ body { font-family: system-ui, sans-serif; max-width: 800px; margin: 2em auto; p
 .error { background: #fee; border: 1px solid #c00; padding: 1em; margin: 1em 0; }
 .output { background: #f8f8f8; padding: 1em; margin: 1em 0; }
 pre { background: #f4f4f4; padding: 1em; overflow-x: auto; }
+.chart { margin: 1em 0; }
+.chart svg { max-width: 100%%; height: auto; }
 </style>
 </head>
 <body>

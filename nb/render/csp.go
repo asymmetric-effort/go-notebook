@@ -22,7 +22,7 @@ func CSPScriptHash(script string) string {
 // are blocked.
 func CSPMetaWithScript(scriptHash string) string {
 	return fmt.Sprintf(
-		`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src %s;">`,
+		`<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'unsafe-inline'; img-src data: 'self'; font-src 'self'; script-src %s;">`,
 		scriptHash,
 	)
 }
