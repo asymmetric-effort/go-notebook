@@ -56,7 +56,7 @@ gobook run report.md -- --format html -o out.html`;
       {
         style: {
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
           gap: '20px',
           maxWidth: '900px',
           margin: '0 auto',

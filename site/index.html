@@ -107,7 +107,7 @@
       /* Hamburger menu */
       .nav-toggle { display: none; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 20px; cursor: pointer; color: var(--text-primary); line-height: 1; }
       .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
-      /* Mobile responsive */
+      /* Tablet: 481px - 768px */
       @media (max-width: 768px) {
         .nav-toggle { display: block; }
         .nav-links { display: none !important; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; gap: 0; background: var(--bg-primary); border-bottom: 1px solid var(--border); padding: 8px 20px 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
@@ -117,6 +117,22 @@
         section { padding-left: 16px !important; padding-right: 16px !important; }
         pre { font-size: 12px !important; }
         .docs-sidebar { display: none; }
+        .ns-section-content { padding: 1.5rem 16px; max-width: 100%; }
+        .ns-section-content img { max-width: 100%; height: auto; }
+        .ns-section-content table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .ns-section-content pre { font-size: 12px; overflow-x: auto; }
+      }
+      /* Phone: <= 480px */
+      @media (max-width: 480px) {
+        body { font-size: 15px; }
+        h1 { font-size: 1.4rem !important; }
+        .ns-section-content h1 { font-size: 1.4rem; }
+        .ns-section-content h2 { font-size: 1.2rem; }
+        .ns-section-content h3 { font-size: 1rem; }
+        .ns-section-content { padding: 1rem 12px; }
+        .ns-section-content pre { font-size: 11px; padding: 8px 10px; }
+        .ns-section-content th, .ns-section-content td { padding: 6px 8px; font-size: 13px; }
+        .nav-links a { padding: 8px 10px; font-size: 13px; }
       }
     </style>
   </body>
