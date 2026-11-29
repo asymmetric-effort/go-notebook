@@ -4,6 +4,20 @@ go-notebook includes a built-in chart rendering engine. Charts are created
 using the `ctx.Chart()` method inside notebook cells and render as SVG in HTML
 output or inline in PDF.
 
+![Line chart example](/screenshots/chart-line.png)
+
+![Bar chart example](/screenshots/chart-bar.png)
+
+![Pie chart example](/screenshots/chart-pie.png)
+
+![Scatter plot example](/screenshots/chart-scatter.png)
+
+![Histogram example](/screenshots/chart-histogram.png)
+
+![Area chart example](/screenshots/chart-area.png)
+
+![Heatmap example](/screenshots/chart-heatmap.png)
+
 ## Supported Chart Types
 
 The chart package (`nb/chart`) provides seven typed structs:
