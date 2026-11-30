@@ -9,7 +9,7 @@
 		"dev": "vite"
 	},
 	"dependencies": {
-		"@asymmetric-effort/specifyjs": "1.3.3"
+		"@asymmetric-effort/specifyjs": "1.4.8"
 	},
 	"devDependencies": {
 		"typescript": "^5.5.0",

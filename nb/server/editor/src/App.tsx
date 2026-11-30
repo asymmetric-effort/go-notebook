@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Asymmetric Effort, LLC. MIT License.
 
 import { createElement } from '@asymmetric-effort/specifyjs';
+import { VizThemeProvider } from '@asymmetric-effort/specifyjs/components';
 import { Header } from './components/Header.js';
 import { Sidebar } from './components/Sidebar.js';
 import { NotebookView } from './components/NotebookView.js';
@@ -30,19 +31,23 @@ export function App(): ReturnType<typeof createElement> {
   const rerender = () => { if (appRerender) appRerender(); };
 
   return createElement(
-    'div',
-    { className: 'editor-layout' },
-    createElement(Sidebar, null),
+    VizThemeProvider,
+    { theme: 'crisp' },
     createElement(
       'div',
-      { className: 'editor-main' },
-      createElement(Header, null),
-      createElement(ActiveSection, null),
+      { className: 'editor-layout' },
+      createElement(Sidebar, null),
+      createElement(
+        'div',
+        { className: 'editor-main' },
+        createElement(Header, null),
+        createElement(ActiveSection, null),
+      ),
+      createElement(DocsPane, {
+        visible: isDocsPaneVisible(),
+        onClose: () => { toggleDocsPane(); },
+        rerender,
+      }),
     ),
-    createElement(DocsPane, {
-      visible: isDocsPaneVisible(),
-      onClose: () => { toggleDocsPane(); },
-      rerender,
-    }),
   );
 }
