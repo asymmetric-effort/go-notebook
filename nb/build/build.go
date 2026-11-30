@@ -75,6 +75,7 @@ func BuildBinary(notebookPath string, opts BuildOptions) error {
 		return fmt.Errorf("generate %s: %w", notebookPath, err)
 	}
 	gen.ReportMode = true
+	gen.OriginalSource = string(src)
 
 	tmpDir, err := os.MkdirTemp("", "gobook-build-*")
 	if err != nil {

@@ -128,7 +128,7 @@ func assembleSource(gen GenerateResult, notebookPath string) string {
 	}
 	if gen.ReportMode {
 		for _, pkg := range []string{
-			"\"context\"", "\"os\"", "\"fmt\"", "\"time\"", "\"strings\"",
+			"\"bytes\"", "\"context\"", "\"io\"", "\"os\"", "\"fmt\"", "\"time\"", "\"strings\"",
 			"\"github.com/asymmetric-effort/go-notebook/nb/crypto\"",
 			"\"github.com/asymmetric-effort/go-notebook/nb/document\"",
 			"\"github.com/asymmetric-effort/go-notebook/nb/engine\"",
@@ -169,7 +169,7 @@ func assembleSource(gen GenerateResult, notebookPath string) string {
 		fmt.Fprintf(&buf, "var _ = kernel.DialSocket\nvar _ = log.Fatal\nvar _ = os.Getenv\n\n")
 	}
 	if gen.ReportMode {
-		fmt.Fprintf(&buf, "var _ = context.Background\nvar _ = document.NewDocument\nvar _ = engine.New\nvar _ = identity.ReadEncryptionPrivateKey\nvar _ = render.HTML\nvar _ = cobra.Command{}\nvar _ = crypto.ValidatePassphrase\nvar _ = time.Second\nvar _ = strings.TrimSpace\nvar _ = os.Exit\n\n")
+		fmt.Fprintf(&buf, "var _ = bytes.NewReader\nvar _ = context.Background\nvar _ = document.NewDocument\nvar _ = engine.New\nvar _ = identity.ReadEncryptionPrivateKey\nvar _ = io.Copy\nvar _ = render.HTML\nvar _ = cobra.Command{}\nvar _ = crypto.ValidatePassphrase\nvar _ = time.Second\nvar _ = strings.TrimSpace\nvar _ = os.Exit\n\n")
 	}
 
 	// Cell structs, marshal methods, and functions.
@@ -503,61 +503,43 @@ func generateReportMain(gen GenerateResult) string {
 	}
 
 	// runCells function executes all cells and builds the document model.
+	// It interleaves prose blocks, cell stdout capture, and display output
+	// in document order so that the rendered report includes all content.
 	fmt.Fprintf(&buf, "func runCells(cellTimeout time.Duration, passphrase string) (*document.Document, error) {\n")
 	fmt.Fprintf(&buf, "\tctx := nb.NewContext(nil)\n")
 	fmt.Fprintf(&buf, "\t_ = ctx\n")
 	fmt.Fprintf(&buf, "\t_ = cellTimeout\n")
 	fmt.Fprintf(&buf, "\t_ = passphrase\n")
+	fmt.Fprintf(&buf, "\tdoc := document.NewDocument()\n")
 
+	// Emit cells — either interleaved with prose (when BlockOrder is populated)
+	// or in cell-only order (backward compat for tests without BlockOrder).
 	namedVars = nil
-	for _, cell := range gen.Cells {
-		if cell.StructName != "" {
-			varName := strings.TrimSuffix(cell.StructName, "Cell")
-
-			if cell.DataMode == DataEmbedded {
-				if encData, ok := embeddedByName[varName]; ok && len(encData) > 0 {
-					// Embedded cell with encrypted data: decrypt and unmarshal.
-					fmt.Fprintf(&buf, "\t// %s is data=embedded — decrypt and unmarshal.\n", varName)
-					fmt.Fprintf(&buf, "\tvar %s %s\n", varName, cell.StructName)
-					fmt.Fprintf(&buf, "\t{\n")
-					fmt.Fprintf(&buf, "\t\tembeddedData := %s\n", goByteSliceLiteral(encData))
-					fmt.Fprintf(&buf, "\t\tdecrypted, err := crypto.DecryptPayload([]byte(passphrase), embeddedData, %q)\n", varName)
-					fmt.Fprintf(&buf, "\t\tif err != nil { return nil, fmt.Errorf(\"decrypt cell %s: %%w\", err) }\n", varName)
-					fmt.Fprintf(&buf, "\t\tif err := %s.UnmarshalBinary(decrypted); err != nil {\n", varName)
-					fmt.Fprintf(&buf, "\t\t\treturn nil, fmt.Errorf(\"unmarshal cell %s: %%w\", err)\n", varName)
-					fmt.Fprintf(&buf, "\t\t}\n")
-					fmt.Fprintf(&buf, "\t}\n")
-					namedVars = append(namedVars, varName)
-					continue
+	if len(gen.BlockOrder) > 0 {
+		// Walk the block order, emitting prose and cell execution in document order.
+		for _, ref := range gen.BlockOrder {
+			switch ref.Kind {
+			case BlockProse:
+				if ref.Index < len(gen.ProseBlocks) {
+					prose := gen.ProseBlocks[ref.Index]
+					if strings.TrimSpace(prose) != "" {
+						fmt.Fprintf(&buf, "\tdoc.AddProse(%s)\n", goStringLiteral(prose))
+					}
+				}
+			case BlockCell:
+				if ref.CellIndex < len(gen.Cells) {
+					emitReportCell(&buf, gen.Cells[ref.CellIndex], &namedVars, embeddedByName)
 				}
 			}
-
-			params := "ctx"
-			if len(namedVars) > 0 {
-				params = "ctx, " + strings.Join(namedVars, ", ")
-			}
-			fmt.Fprintf(&buf, "\t%s := %s(%s)\n", varName, cell.FuncName, params)
-			fmt.Fprintf(&buf, "\tif %s.err != nil {\n", varName)
-			fmt.Fprintf(&buf, "\t\treturn nil, fmt.Errorf(\"cell %s: %%w\", %s.err)\n", varName, varName)
-			fmt.Fprintf(&buf, "\t}\n")
-			// Deep copy via marshal round-trip to prevent mutation across cells.
-			fmt.Fprintf(&buf, "\t{\n")
-			fmt.Fprintf(&buf, "\t\tdata, err := %s.MarshalBinary()\n", varName)
-			fmt.Fprintf(&buf, "\t\tif err != nil { return nil, fmt.Errorf(\"deep copy %s: %%w\", err) }\n", varName)
-			fmt.Fprintf(&buf, "\t\tif err := %s.UnmarshalBinary(data); err != nil { return nil, fmt.Errorf(\"deep copy %s: %%w\", err) }\n", varName, varName)
-			fmt.Fprintf(&buf, "\t}\n")
-			namedVars = append(namedVars, varName)
-		} else {
-			params := "ctx"
-			if len(namedVars) > 0 {
-				params = "ctx, " + strings.Join(namedVars, ", ")
-			}
-			fmt.Fprintf(&buf, "\t%s(%s)\n", cell.FuncName, params)
+		}
+	} else {
+		// No block order: emit cells sequentially (backward compat).
+		for _, cell := range gen.Cells {
+			emitReportCell(&buf, cell, &namedVars, embeddedByName)
 		}
 	}
 
-	// Build document from display output.
-	fmt.Fprintf(&buf, "\tdoc := document.NewDocument()\n")
+	// Add display output (charts, images) from ctx after all cells have run.
 	fmt.Fprintf(&buf, "\tfor _, d := range ctx.Displays() {\n")
 	fmt.Fprintf(&buf, "\t\tdoc.AddDisplay(\"\", d.Mime, d.Data)\n")
 	fmt.Fprintf(&buf, "\t}\n")
@@ -658,6 +640,90 @@ func goByteSliceLiteral(data []byte) string {
 		parts = append(parts, fmt.Sprintf("0x%02x", b))
 	}
 	return "[]byte{" + strings.Join(parts, ", ") + "}"
+}
+
+// goStringLiteral returns a Go string literal suitable for embedding in
+// generated source. It uses fmt.Sprintf with %q to properly escape all
+// special characters.
+func goStringLiteral(s string) string {
+	return fmt.Sprintf("%q", s)
+}
+
+// emitReportCell writes the generated Go code for executing a single cell
+// inside the report runCells function. It captures stdout from the cell and
+// adds it to the document model.
+func emitReportCell(buf *strings.Builder, cell GeneratedCell, namedVars *[]string, embeddedByName map[string][]byte) {
+	if cell.StructName != "" {
+		varName := strings.TrimSuffix(cell.StructName, "Cell")
+
+		if cell.DataMode == DataEmbedded {
+			if encData, ok := embeddedByName[varName]; ok && len(encData) > 0 {
+				fmt.Fprintf(buf, "\t// %s is data=embedded — decrypt and unmarshal.\n", varName)
+				fmt.Fprintf(buf, "\tvar %s %s\n", varName, cell.StructName)
+				fmt.Fprintf(buf, "\t{\n")
+				fmt.Fprintf(buf, "\t\tembeddedData := %s\n", goByteSliceLiteral(encData))
+				fmt.Fprintf(buf, "\t\tdecrypted, err := crypto.DecryptPayload([]byte(passphrase), embeddedData, %q)\n", varName)
+				fmt.Fprintf(buf, "\t\tif err != nil { return nil, fmt.Errorf(\"decrypt cell %s: %%w\", err) }\n", varName)
+				fmt.Fprintf(buf, "\t\tif err := %s.UnmarshalBinary(decrypted); err != nil {\n", varName)
+				fmt.Fprintf(buf, "\t\t\treturn nil, fmt.Errorf(\"unmarshal cell %s: %%w\", err)\n", varName)
+				fmt.Fprintf(buf, "\t\t}\n")
+				fmt.Fprintf(buf, "\t}\n")
+				*namedVars = append(*namedVars, varName)
+				return
+			}
+		}
+
+		params := "ctx"
+		if len(*namedVars) > 0 {
+			params = "ctx, " + strings.Join(*namedVars, ", ")
+		}
+		// Declare the variable in the outer scope so later cells can reference it.
+		fmt.Fprintf(buf, "\tvar %s %s\n", varName, cell.StructName)
+		fmt.Fprintf(buf, "\t{\n")
+		fmt.Fprintf(buf, "\t\toldStdout := os.Stdout\n")
+		fmt.Fprintf(buf, "\t\tpr, pw, _ := os.Pipe()\n")
+		fmt.Fprintf(buf, "\t\tos.Stdout = pw\n")
+		fmt.Fprintf(buf, "\t\t%s = %s(%s)\n", varName, cell.FuncName, params)
+		fmt.Fprintf(buf, "\t\tpw.Close()\n")
+		fmt.Fprintf(buf, "\t\tvar capturedOutput bytes.Buffer\n")
+		fmt.Fprintf(buf, "\t\tio.Copy(&capturedOutput, pr)\n")
+		fmt.Fprintf(buf, "\t\tpr.Close()\n")
+		fmt.Fprintf(buf, "\t\tos.Stdout = oldStdout\n")
+		fmt.Fprintf(buf, "\t\tif capturedOutput.Len() > 0 {\n")
+		fmt.Fprintf(buf, "\t\t\tdoc.AddDisplay(%q, \"text/markdown\", strings.TrimRight(capturedOutput.String(), \"\\n\"))\n", varName)
+		fmt.Fprintf(buf, "\t\t}\n")
+		fmt.Fprintf(buf, "\t}\n")
+		fmt.Fprintf(buf, "\tif %s.err != nil {\n", varName)
+		fmt.Fprintf(buf, "\t\treturn nil, fmt.Errorf(\"cell %s: %%w\", %s.err)\n", varName, varName)
+		fmt.Fprintf(buf, "\t}\n")
+		// Deep copy via marshal round-trip to prevent mutation across cells.
+		fmt.Fprintf(buf, "\t{\n")
+		fmt.Fprintf(buf, "\t\tdata, err := %s.MarshalBinary()\n", varName)
+		fmt.Fprintf(buf, "\t\tif err != nil { return nil, fmt.Errorf(\"deep copy %s: %%w\", err) }\n", varName)
+		fmt.Fprintf(buf, "\t\tif err := %s.UnmarshalBinary(data); err != nil { return nil, fmt.Errorf(\"deep copy %s: %%w\", err) }\n", varName, varName)
+		fmt.Fprintf(buf, "\t}\n")
+		*namedVars = append(*namedVars, varName)
+	} else {
+		// Unnamed cell: capture stdout.
+		params := "ctx"
+		if len(*namedVars) > 0 {
+			params = "ctx, " + strings.Join(*namedVars, ", ")
+		}
+		fmt.Fprintf(buf, "\t{\n")
+		fmt.Fprintf(buf, "\t\toldStdout := os.Stdout\n")
+		fmt.Fprintf(buf, "\t\tpr, pw, _ := os.Pipe()\n")
+		fmt.Fprintf(buf, "\t\tos.Stdout = pw\n")
+		fmt.Fprintf(buf, "\t\t%s(%s)\n", cell.FuncName, params)
+		fmt.Fprintf(buf, "\t\tpw.Close()\n")
+		fmt.Fprintf(buf, "\t\tvar capturedOutput bytes.Buffer\n")
+		fmt.Fprintf(buf, "\t\tio.Copy(&capturedOutput, pr)\n")
+		fmt.Fprintf(buf, "\t\tpr.Close()\n")
+		fmt.Fprintf(buf, "\t\tos.Stdout = oldStdout\n")
+		fmt.Fprintf(buf, "\t\tif capturedOutput.Len() > 0 {\n")
+		fmt.Fprintf(buf, "\t\t\tdoc.AddDisplay(\"\", \"text/markdown\", strings.TrimRight(capturedOutput.String(), \"\\n\"))\n")
+		fmt.Fprintf(buf, "\t\t}\n")
+		fmt.Fprintf(buf, "\t}\n")
+	}
 }
 
 // ExtractCell creates a GenerateResult containing only the target cell and
