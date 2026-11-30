@@ -37,17 +37,27 @@ type EmbeddedFileData struct {
 
 // GenerateResult holds the complete generated output for a notebook.
 type GenerateResult struct {
-	PackageName   string
-	Imports       string
-	DefsCode      string
-	Cells         []GeneratedCell
-	MainCode      string
-	SourceMap     *SourceMap         // Maps Markdown positions to generated Go positions.
-	EmbeddedCells []EmbeddedCellData // Encrypted data for data=embedded cells.
-	EmbeddedFiles []EmbeddedFileData // Encrypted data for reads(name:embed) files.
-	SocketMode    bool               // Generate socket-aware main for notebook mode.
-	TargetCell    string             // Target cell name for socket mode.
-	ReportMode    bool               // Generate report binary main with cobra and render backends.
+	PackageName    string
+	Imports        string
+	DefsCode       string
+	Cells          []GeneratedCell
+	MainCode       string
+	SourceMap      *SourceMap         // Maps Markdown positions to generated Go positions.
+	EmbeddedCells  []EmbeddedCellData // Encrypted data for data=embedded cells.
+	EmbeddedFiles  []EmbeddedFileData // Encrypted data for reads(name:embed) files.
+	SocketMode     bool               // Generate socket-aware main for notebook mode.
+	TargetCell     string             // Target cell name for socket mode.
+	ReportMode     bool               // Generate report binary main with cobra and render backends.
+	OriginalSource string             // Original notebook Markdown source for prose extraction in report mode.
+	ProseBlocks    []string           // Prose blocks in document order for report mode interleaving.
+	BlockOrder     []BlockRef         // Document-order sequence of prose/cell blocks for report interleaving.
+}
+
+// BlockRef identifies a block in the document order for report interleaving.
+type BlockRef struct {
+	Kind      BlockKind // BlockProse or BlockCell.
+	Index     int       // Index into ProseBlocks (for prose) or Cells (for cells).
+	CellIndex int       // Index into Cells slice (for cell blocks only).
 }
 
 // Generate produces Go source code from parsed notebook blocks.
@@ -101,6 +111,23 @@ func Generate(result ParseResult, pkgName string) (GenerateResult, error) {
 		} else {
 			gc := generateUnnamedCell(i, attrs, cb, named)
 			gen.Cells = append(gen.Cells, gc)
+		}
+	}
+
+	// Build document-order block sequence for report mode interleaving.
+	// Maps prose blocks by index and cell blocks by their position in gen.Cells.
+	cellIdx := 0
+	for _, b := range result.Blocks {
+		switch b.Kind {
+		case BlockProse:
+			proseIdx := len(gen.ProseBlocks)
+			gen.ProseBlocks = append(gen.ProseBlocks, b.Body)
+			gen.BlockOrder = append(gen.BlockOrder, BlockRef{Kind: BlockProse, Index: proseIdx})
+		case BlockCell:
+			if cellIdx < len(gen.Cells) {
+				gen.BlockOrder = append(gen.BlockOrder, BlockRef{Kind: BlockCell, CellIndex: cellIdx})
+				cellIdx++
+			}
 		}
 	}
 
